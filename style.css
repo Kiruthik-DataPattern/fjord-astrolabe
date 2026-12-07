@@ -41,5 +41,8 @@ dd { margin: 0; text-align: right; }
 .restart:hover { border-color: var(--paper); }
 .restart span { float: right; color: var(--muted); font-family: Consolas, monospace; }
 button:focus-visible, canvas:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .shell { width: min(100% - 24px, 1240px); padding-top: 18px; } .tagline { display: none; } }
