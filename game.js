@@ -52,3 +52,83 @@ const dom = {
   message: document.getElementById('message'),
   restart: document.getElementById('restart')
 };
+const input = { left: false, right: false };
+let levelIndex = 0;
+let level = null;
+let rigs = [];
+let selectedRig = 0;
+let selectedRing = 0;
+let runState = 'play';
+let score = 0;
+let elapsed = 0;
+let levelTime = 0;
+let dawnLeft = DAWN_LIMIT;
+let frictionZero = false;
+let frictionClock = 0;
+let calfClock = 7;
+let banner = { text: '', timer: 0 };
+let shake = 0;
+let accumulator = 0;
+let lastTime = 0;
+let paused = false;
+let hudClock = 0;
+let audio = null;
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function angDiff(a, b) {
+  let d = (a - b) % TAU;
+  if (d > Math.PI) d -= TAU;
+  if (d < -Math.PI) d += TAU;
+  return d;
+}
+function formatTime(seconds) {
+  const m = Math.floor(Math.max(0, seconds) / 60);
+  const s = Math.max(0, seconds) - m * 60;
+  return String(m).padStart(2, '0') + ':' + s.toFixed(1).padStart(4, '0');
+}
+function setMessage(text) {
+  dom.message.textContent = text;
+  dom.message.classList.toggle('alert', /dawn|ice|drift|fail|lost/i.test(text));
+}
+
+function loadLevel(index) {
+  levelIndex = index;
+  level = LEVELS[index];
+  levelTime = 0;
+  dawnLeft = level.dawn;
+  selectedRig = 0;
+  selectedRing = 0;
+  frictionZero = false;
+  frictionClock = 0;
+  calfClock = 7;
+  runState = 'play';
+  shake = 0;
+  banner = { text: level.name, timer: 1.8 };
+  rigs = level.rigs.map((rig) => ({
+    x: rig.x,
+    y: rig.y,
+    locked: false,
+    lockTimer: 0,
+    rings: rig.rings.map((ring) => ({ angle: ring.angle, target: ring.target, vel: 0 }))
+  }));
+  setMessage(level.hint);
+  syncHud();
+}
+
+function restartLevel() { loadLevel(levelIndex); }
+function startRun() { score = 0; elapsed = 0; loadLevel(0); }
+
+function lockedCount() { return rigs.filter((rig) => rig.locked).length; }
+
+function syncHud() {
+  dom.level.textContent = (levelIndex + 1) + ' / 2';
+  dom.locked.textContent = lockedCount() + ' / ' + rigs.length;
+  dom.dawn.textContent = Math.max(0, dawnLeft).toFixed(1);
+  dom.score.textContent = String(score).padStart(4, '0');
+  dom.rigState.textContent = 'Rig ' + String.fromCharCode(65 + selectedRig) + ': ring ' + (selectedRing + 1) +
+    ' / ' + (rigs[selectedRig].locked ? 'locked' : 'unlocked');
+  dom.friction.textContent = level.friction
+    ? (frictionZero ? 'Zero friction - ring drifts' : 'High friction')
+    : 'High friction';
+  dom.friction.classList.toggle('zero', frictionZero);
+}
