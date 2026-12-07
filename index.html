@@ -8,24 +8,42 @@
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
+    <header class="masthead">
       <div>
-        <p class="eyebrow">G1166 · ARCTIC SURVEY</p>
+        <p class="eyebrow">Fjord survey / 05</p>
         <h1>Fjord Astrolabe</h1>
       </div>
-      <p class="survey-note">Dawn window / instrument 04</p>
+      <p class="tagline">Align the rings. Lock the bearing. Beat the dawn.</p>
     </header>
-    <section class="game-frame" aria-label="Fjord Astrolabe game">
-      <canvas id="game" width="960" height="540" tabindex="0" aria-label="Game canvas. WASD or arrows steer. Q and E turn the azimuth ring. Z and X set altitude. Space locks a solution."></canvas>
-    </section>
-    <footer class="help">
-      <span><strong>WASD / arrows</strong> steer</span>
-      <span><strong>Q E</strong> azimuth</span>
-      <span><strong>Z X</strong> altitude</span>
-      <span><strong>Space</strong> lock</span>
-      <span><strong>R</strong> restart</span>
-      <span><strong>Enter</strong> continue</span>
-    </footer>
+    <div class="layout">
+      <section class="game-column">
+        <canvas id="game" width="960" height="540" tabindex="0" aria-label="Fjord Astrolabe puzzle"></canvas>
+      </section>
+      <aside class="panel">
+        <section class="panel-section status-grid">
+          <div><span>Level</span><strong id="level">1 / 2</strong></div>
+          <div><span>Locked</span><strong id="locked">0 / 1</strong></div>
+          <div><span>Dawn in</span><strong id="dawn">75.0</strong></div>
+          <div><span>Score</span><strong id="score">0000</strong></div>
+        </section>
+        <section class="panel-section">
+          <h2>Rig state</h2>
+          <p id="rigState" class="rig-state">Rig A: rings unlocked</p>
+          <p id="friction" class="friction">High friction</p>
+        </section>
+        <section class="panel-section controls">
+          <h2>Controls</h2>
+          <dl>
+            <div><dt>Rotate ring</dt><dd>A D / &larr; &rarr;</dd></div>
+            <div><dt>Select ring</dt><dd>W S / &uarr; &darr;</dd></div>
+            <div><dt>Select rig</dt><dd>Q E / Tab</dd></div>
+            <div><dt>Restart</dt><dd>R</dd></div>
+          </dl>
+        </section>
+        <p id="message" class="message" role="status">Rotate each ring until its pointer meets the orange notch.</p>
+        <button id="restart" class="restart" type="button">Restart level <span>R</span></button>
+      </aside>
+    </div>
   </main>
   <script src="game.js"></script>
 </body>
