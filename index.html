@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fjord Astrolabe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">G1166 · ARCTIC SURVEY</p>
+        <h1>Fjord Astrolabe</h1>
+      </div>
+      <p class="survey-note">Dawn window / instrument 04</p>
+    </header>
+    <section class="game-frame" aria-label="Fjord Astrolabe game">
+      <canvas id="game" width="960" height="540" tabindex="0" aria-label="Game canvas. WASD or arrows steer. Q and E turn the azimuth ring. Z and X set altitude. Space locks a solution."></canvas>
+    </section>
+    <footer class="help">
+      <span><strong>WASD / arrows</strong> steer</span>
+      <span><strong>Q E</strong> azimuth</span>
+      <span><strong>Z X</strong> altitude</span>
+      <span><strong>Space</strong> lock</span>
+      <span><strong>R</strong> restart</span>
+      <span><strong>Enter</strong> continue</span>
+    </footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
