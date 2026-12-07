@@ -452,11 +452,17 @@ function drawRig(rig, rigIndex) {
   ctx.arc(rig.x, rig.y, 10, 0, TAU);
   ctx.stroke();
 
+  ctx.fillStyle = COLORS.bg;
+  ctx.fillRect(rig.x - 56, rig.y + 104, 112, 36);
+  ctx.strokeStyle = isSelected ? COLORS.ice : COLORS.line || '#2d424a';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(rig.x - 56, rig.y + 104, 112, 36);
   ctx.font = '12px Consolas, monospace';
   ctx.textAlign = 'center';
-  ctx.fillStyle = rig.locked ? COLORS.good : COLORS.muted;
-  ctx.fillText('RIG ' + String.fromCharCode(65 + rigIndex), rig.x, rig.y + 124);
-  ctx.fillText(rig.locked ? 'LOCKED' : isSelected ? 'SELECTED' : 'IDLE', rig.x, rig.y + 140);
+  ctx.fillStyle = rig.locked ? COLORS.good : COLORS.paper;
+  ctx.fillText('RIG ' + String.fromCharCode(65 + rigIndex), rig.x, rig.y + 120);
+  ctx.fillStyle = rig.locked ? COLORS.good : isSelected ? COLORS.ice : COLORS.muted;
+  ctx.fillText(rig.locked ? 'LOCKED' : isSelected ? 'SELECTED' : 'IDLE', rig.x, rig.y + 134);
   ctx.textAlign = 'left';
 }
 
