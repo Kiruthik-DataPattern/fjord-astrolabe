@@ -47,6 +47,7 @@ const dom = {
   locked: document.getElementById('locked'),
   dawn: document.getElementById('dawn'),
   score: document.getElementById('score'),
+  best: document.getElementById('best'),
   rigState: document.getElementById('rigState'),
   friction: document.getElementById('friction'),
   message: document.getElementById('message'),
@@ -73,6 +74,8 @@ let lastTime = 0;
 let paused = false;
 let hudClock = 0;
 let audio = null;
+let bestScore = 0;
+try { bestScore = Number(localStorage.getItem('fjordAstrolabeBest') || 0) || 0; } catch (error) { bestScore = 0; }
 
 function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function angDiff(a, b) {
@@ -125,6 +128,7 @@ function syncHud() {
   dom.locked.textContent = lockedCount() + ' / ' + rigs.length;
   dom.dawn.textContent = Math.max(0, dawnLeft).toFixed(1);
   dom.score.textContent = String(score).padStart(4, '0');
+  dom.best.textContent = String(bestScore).padStart(4, '0');
   dom.rigState.textContent = 'Rig ' + String.fromCharCode(65 + selectedRig) + ': ring ' + (selectedRing + 1) +
     ' / ' + (rigs[selectedRig].locked ? 'locked' : 'unlocked');
   dom.friction.textContent = level.friction
@@ -294,6 +298,10 @@ function completeLevel() {
     setMessage('Split channel. Two rigs, and the rings lose friction.');
   } else {
     runState = 'complete';
+    if (score > bestScore) {
+      bestScore = score;
+      try { localStorage.setItem('fjordAstrolabeBest', String(bestScore)); } catch (error) { /* storage optional */ }
+    }
     setMessage('Both rigs locked before dawn. Press R to run again.');
   }
 }
