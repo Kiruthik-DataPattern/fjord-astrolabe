@@ -132,3 +132,74 @@ function syncHud() {
     : 'High friction';
   dom.friction.classList.toggle('zero', frictionZero);
 }
+function ensureAudio() {
+  if (!audio) {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtor) audio = new AudioCtor();
+  }
+  if (audio && audio.state === 'suspended') audio.resume();
+}
+function playTone(kind) {
+  if (!audio) return;
+  const presets = {
+    lock: [720, 0.12, 'sine', 0.045],
+    ice: [110, 0.2, 'sawtooth', 0.05],
+    fail: [120, 0.22, 'sawtooth', 0.05],
+    clear: [560, 0.2, 'triangle', 0.05]
+  };
+  const p = presets[kind];
+  if (!p) return;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = p[2];
+  osc.frequency.setValueAtTime(p[0], audio.currentTime);
+  gain.gain.setValueAtTime(p[3], audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + p[1]);
+  osc.connect(gain).connect(audio.destination);
+  osc.start();
+  osc.stop(audio.currentTime + p[1]);
+}
+
+function cycleRing(direction) {
+  const rig = rigs[selectedRig];
+  selectedRing = (selectedRing + direction + rig.rings.length) % rig.rings.length;
+  setMessage('Rig ' + String.fromCharCode(65 + selectedRig) + ': ring ' + (selectedRing + 1) + ' selected.');
+}
+function cycleRig(direction) {
+  selectedRig = (selectedRig + direction + rigs.length) % rigs.length;
+  selectedRing = 0;
+  setMessage('Rig ' + String.fromCharCode(65 + selectedRig) + ' selected.');
+}
+
+window.addEventListener('keydown', (event) => {
+  ensureAudio();
+  if (event.code === 'KeyR') { restartLevel(); return; }
+  if (event.code === 'KeyA' || event.code === 'ArrowLeft') input.left = true;
+  if (event.code === 'KeyD' || event.code === 'ArrowRight') input.right = true;
+  if (event.code === 'KeyW' || event.code === 'ArrowUp') { event.preventDefault(); cycleRing(-1); }
+  if (event.code === 'KeyS' || event.code === 'ArrowDown') { event.preventDefault(); cycleRing(1); }
+  if (event.code === 'KeyQ') cycleRig(-1);
+  if (event.code === 'KeyE') cycleRig(1);
+  if (event.code === 'Tab') { event.preventDefault(); cycleRig(1); }
+});
+window.addEventListener('keyup', (event) => {
+  if (event.code === 'KeyA' || event.code === 'ArrowLeft') input.left = false;
+  if (event.code === 'KeyD' || event.code === 'ArrowRight') input.right = false;
+});
+window.addEventListener('blur', () => { input.left = false; input.right = false; paused = true; });
+window.addEventListener('focus', () => { paused = false; });
+canvas.addEventListener('pointerdown', () => {
+  ensureAudio();
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * W / rect.width;
+  let best = 0;
+  let distance = Infinity;
+  rigs.forEach((rig, index) => {
+    const d = Math.abs(rig.x - x);
+    if (d < distance) { distance = d; best = index; }
+  });
+  selectedRig = best;
+  selectedRing = 0;
+  setMessage('Rig ' + String.fromCharCode(65 + selectedRig) + ' selected.');
+});
+dom.restart.addEventListener('click', restartLevel);
