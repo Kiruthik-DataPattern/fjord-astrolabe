@@ -518,7 +518,12 @@ function drawOverlay() {
   ctx.fillText(cleared ? 'BEARINGS LOCKED' : 'DAWN BROKE', W / 2, 224);
   ctx.fillStyle = COLORS.paper;
   ctx.font = '14px Consolas, monospace';
-  ctx.fillText('Score ' + String(score).padStart(4, '0') + '   Time ' + formatTime(elapsed), W / 2, 266);
+  ctx.fillText('Score ' + String(score).padStart(4, '0') + '   Time ' + formatTime(elapsed), W / 2, 262);
+  if (cleared) {
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = '12px Consolas, monospace';
+    ctx.fillText('Best ' + String(bestScore).padStart(4, '0'), W / 2, 282);
+  }
   ctx.fillStyle = COLORS.muted;
   ctx.font = '12px Consolas, monospace';
   ctx.fillText(cleared ? 'Press R to run again' : 'Press R to retry this channel', W / 2, 310);
