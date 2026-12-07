@@ -1,86 +1,45 @@
+@charset "utf-8";
 :root {
   color-scheme: dark;
-  --navy: #142635;
-  --ink: #101d28;
-  --slate: #5d7180;
-  --ice: #dce9ec;
-  --paper: #edf3f2;
-  --signal: #e86535;
-  font-family: "Segoe UI", Arial, sans-serif;
+  --ink: #0f1b21;
+  --panel: #17272e;
+  --paper: #dfe9ea;
+  --muted: #8fa4a8;
+  --line: #2d424a;
+  --ice: #a8c7cc;
+  --signal: #e08a4f;
+  --good: #79c7b5;
 }
-
 * { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--navy);
-  color: var(--paper);
-}
-
-.shell {
-  width: min(1120px, 96vw);
-  margin: 0 auto;
-  padding: 24px 0 18px;
-}
-
-.topbar {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-  border-bottom: 1px solid #526775;
-  padding-bottom: 12px;
-  margin-bottom: 12px;
-}
-
-h1 {
-  font-size: clamp(25px, 3vw, 38px);
-  font-weight: 600;
-  letter-spacing: .02em;
-  margin: 2px 0 0;
-}
-
-.eyebrow, .survey-note {
-  margin: 0;
-  color: #b9c9cf;
-  font-size: 11px;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-}
-
-.game-frame {
-  border: 1px solid #738792;
-  background: var(--ink);
-  line-height: 0;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  outline: none;
-  touch-action: none;
-  cursor: crosshair;
-}
-
-canvas:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
-
-.help {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 18px;
-  color: #c4d2d7;
-  font-size: 12px;
-  padding-top: 12px;
-}
-
-.help strong { color: var(--paper); font-weight: 600; }
-
-@media (max-width: 620px) {
-  .shell { width: 100vw; padding-top: 10px; }
-  .survey-note { display: none; }
-  .help { padding: 10px; justify-content: flex-start; }
-}
+body { margin: 0; min-width: 320px; background: var(--ink); color: var(--paper); font-family: "Segoe UI", Arial, sans-serif; }
+button { font: inherit; }
+.shell { width: min(1240px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 36px; }
+.masthead { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.eyebrow, .tagline, .panel h2, dl, .message, .rig-state, .friction { font-family: Consolas, "Courier New", monospace; }
+.eyebrow { margin: 0 0 5px; color: var(--ice); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(27px, 4vw, 40px); font-weight: 650; letter-spacing: -.035em; }
+.tagline { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 258px; gap: 20px; padding-top: 20px; }
+.game-column { min-width: 0; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0c171d; border: 1px solid var(--line); }
+.panel { border-top: 3px solid var(--ice); background: var(--panel); }
+.panel-section { padding: 17px 18px; border-bottom: 1px solid var(--line); }
+.panel h2 { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; }
+.status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+.status-grid span { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; }
+.status-grid strong { font-family: Consolas, monospace; font-size: 17px; font-weight: 400; }
+.rig-state { margin: 0 0 8px !important; color: var(--ice) !important; font-size: 11px !important; }
+.friction { margin: 0 !important; color: var(--muted) !important; font-size: 11px !important; }
+.friction.zero { color: var(--signal) !important; }
+dl { margin: 0; font-size: 12px; }
+dl div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; }
+dt { color: var(--muted); }
+dd { margin: 0; text-align: right; }
+.message { min-height: 64px; padding: 15px 18px; color: var(--good); font-size: 12px; line-height: 1.5; }
+.message.alert { color: var(--signal); }
+.restart { width: calc(100% - 36px); margin: 0 18px 18px; padding: 11px 12px; border: 1px solid #4a616a; background: transparent; color: var(--paper); cursor: pointer; text-align: left; }
+.restart:hover { border-color: var(--paper); }
+.restart span { float: right; color: var(--muted); font-family: Consolas, monospace; }
+button:focus-visible, canvas:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .shell { width: min(100% - 24px, 1240px); padding-top: 18px; } .tagline { display: none; } }
