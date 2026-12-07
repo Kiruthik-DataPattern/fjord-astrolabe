@@ -297,3 +297,248 @@ function completeLevel() {
     setMessage('Both rigs locked before dawn. Press R to run again.');
   }
 }
+function drawBackground() {
+  ctx.fillStyle = COLORS.bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = COLORS.grid;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 48; x < W; x += 48) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+  for (let y = 48; y < H; y += 48) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+  ctx.stroke();
+
+  ctx.fillStyle = COLORS.water;
+  ctx.fillRect(0, 430, W, H - 430);
+  ctx.strokeStyle = '#1d3741';
+  ctx.beginPath();
+  for (let y = 444; y < H; y += 12) {
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(W, y + 0.5);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = '#122229';
+  ctx.beginPath();
+  ctx.moveTo(0, 130);
+  ctx.lineTo(120, 62);
+  ctx.lineTo(230, 118);
+  ctx.lineTo(360, 52);
+  ctx.lineTo(500, 122);
+  ctx.lineTo(650, 44);
+  ctx.lineTo(800, 116);
+  ctx.lineTo(960, 70);
+  ctx.lineTo(960, 150);
+  ctx.lineTo(0, 150);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawDawnBar() {
+  const progress = 1 - Math.max(0, dawnLeft) / level.dawn;
+  ctx.fillStyle = 'rgba(223, 233, 234, 0.12)';
+  ctx.fillRect(40, 24, W - 80, 4);
+  ctx.fillStyle = COLORS.signal;
+  ctx.fillRect(40, 24, (W - 80) * progress, 4);
+  ctx.beginPath();
+  ctx.arc(40 + (W - 80) * progress, 26, 7, 0, TAU);
+  ctx.fillStyle = COLORS.signal;
+  ctx.fill();
+  ctx.font = '10px Consolas, monospace';
+  ctx.fillStyle = COLORS.muted;
+  ctx.textAlign = 'right';
+  ctx.fillText('DAWN', W - 40, 18);
+  ctx.textAlign = 'left';
+}
+
+function drawIcebergs() {
+  for (const berg of level.icebergs) {
+    ctx.save();
+    ctx.translate(berg.x, berg.y);
+    ctx.fillStyle = COLORS.ice;
+    ctx.strokeStyle = COLORS.iceDark;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (berg.speed > 0) {
+      ctx.moveTo(-46, 12);
+      ctx.lineTo(-26, -12);
+      ctx.lineTo(-4, 2);
+      ctx.lineTo(16, -18);
+      ctx.lineTo(46, 12);
+    } else {
+      ctx.moveTo(-46, 12);
+      ctx.lineTo(-16, -16);
+      ctx.lineTo(6, 0);
+      ctx.lineTo(28, -10);
+      ctx.lineTo(46, 12);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(12, 23, 29, 0.25)';
+    ctx.beginPath();
+    ctx.moveTo(-12, 12);
+    ctx.lineTo(-4, -4);
+    ctx.lineTo(8, 12);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawRig(rig, rigIndex) {
+  const isSelected = rigIndex === selectedRig;
+  ctx.fillStyle = '#152932';
+  ctx.fillRect(rig.x - 46, rig.y + 96, 92, 430 - (rig.y + 96));
+  ctx.fillStyle = isSelected ? COLORS.ice : COLORS.iceDark;
+  ctx.fillRect(rig.x - 8, rig.y + 96, 16, 430 - (rig.y + 96));
+
+  ctx.strokeStyle = 'rgba(168, 199, 204, 0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const a = i * TAU / 24;
+    const inner = i % 6 === 0 ? 82 : 90;
+    ctx.moveTo(rig.x + Math.cos(a) * inner, rig.y + Math.sin(a) * inner);
+    ctx.lineTo(rig.x + Math.cos(a) * 98, rig.y + Math.sin(a) * 98);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = COLORS.iceDark;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(rig.x, rig.y, 96, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = '#38545c';
+  ctx.beginPath();
+  ctx.arc(rig.x, rig.y, 66, 0, TAU);
+  ctx.stroke();
+
+  rig.rings.forEach((ring, index) => {
+    const radius = index === 0 ? 92 : 62;
+    const aligned = Math.abs(angDiff(ring.angle, ring.target)) <= TOLERANCE;
+    const selected = isSelected && index === selectedRing;
+    ctx.strokeStyle = aligned ? COLORS.good : selected ? COLORS.paper : COLORS.ice;
+    ctx.lineWidth = selected ? 5 : 3;
+    ctx.beginPath();
+    ctx.moveTo(rig.x, rig.y);
+    ctx.lineTo(rig.x + Math.cos(ring.angle) * radius, rig.y + Math.sin(ring.angle) * radius);
+    ctx.stroke();
+    ctx.fillStyle = aligned ? COLORS.good : COLORS.ice;
+    ctx.beginPath();
+    ctx.arc(rig.x + Math.cos(ring.angle) * radius, rig.y + Math.sin(ring.angle) * radius, 4, 0, TAU);
+    ctx.fill();
+
+    ctx.strokeStyle = COLORS.signal;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(rig.x, rig.y, index === 0 ? 96 : 66, ring.target - 0.1, ring.target + 0.1);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = COLORS.ink;
+  ctx.beginPath();
+  ctx.arc(rig.x, rig.y, 10, 0, TAU);
+  ctx.fill();
+  ctx.strokeStyle = COLORS.ice;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(rig.x, rig.y, 10, 0, TAU);
+  ctx.stroke();
+
+  ctx.font = '12px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = rig.locked ? COLORS.good : COLORS.muted;
+  ctx.fillText('RIG ' + String.fromCharCode(65 + rigIndex), rig.x, rig.y + 124);
+  ctx.fillText(rig.locked ? 'LOCKED' : isSelected ? 'SELECTED' : 'IDLE', rig.x, rig.y + 140);
+  ctx.textAlign = 'left';
+}
+
+function drawStatusLines() {
+  ctx.font = '11px Consolas, monospace';
+  ctx.fillStyle = COLORS.muted;
+  ctx.fillText(levelIndex === 0 ? 'ONE RIG / TWO RINGS' : 'TWO RIGS / ZERO-FRICTION CYCLES', 40, 500);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = frictionZero ? COLORS.signal : COLORS.muted;
+  ctx.fillText(frictionZero ? 'ZERO FRICTION' : 'HIGH FRICTION', W - 40, 500);
+  ctx.textAlign = 'left';
+}
+
+function drawBanner() {
+  if (banner.timer <= 0) return;
+  ctx.globalAlpha = clamp(banner.timer, 0, 1);
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(W / 2 - 160, 40, 320, 38);
+  ctx.strokeStyle = 'rgba(223, 233, 234, 0.18)';
+  ctx.strokeRect(W / 2 - 160, 40, 320, 38);
+  ctx.fillStyle = COLORS.paper;
+  ctx.font = '600 15px Segoe UI, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(banner.text, W / 2, 64);
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+}
+
+function drawOverlay() {
+  if (runState === 'play') return;
+  const cleared = runState === 'complete';
+  ctx.fillStyle = 'rgba(12, 23, 29, 0.9)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = COLORS.bg;
+  ctx.fillRect(W / 2 - 230, 172, 460, 190);
+  ctx.strokeStyle = cleared ? COLORS.good : COLORS.signal;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W / 2 - 230, 172, 460, 190);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = cleared ? COLORS.good : COLORS.signal;
+  ctx.font = '600 27px Segoe UI, Arial, sans-serif';
+  ctx.fillText(cleared ? 'BEARINGS LOCKED' : 'DAWN BROKE', W / 2, 224);
+  ctx.fillStyle = COLORS.paper;
+  ctx.font = '14px Consolas, monospace';
+  ctx.fillText('Score ' + String(score).padStart(4, '0') + '   Time ' + formatTime(elapsed), W / 2, 266);
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = '12px Consolas, monospace';
+  ctx.fillText(cleared ? 'Press R to run again' : 'Press R to retry this channel', W / 2, 310);
+  ctx.textAlign = 'left';
+}
+
+function draw() {
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 6, (Math.random() - 0.5) * shake * 6);
+  drawBackground();
+  drawIcebergs();
+  rigs.forEach(drawRig);
+  drawStatusLines();
+  drawDawnBar();
+  ctx.restore();
+  drawBanner();
+  drawOverlay();
+}
+
+const STEP = 1 / 120;
+function update(dt) {
+  levelTime += dt;
+  if (runState === 'play') elapsed += dt;
+  banner.timer = Math.max(0, banner.timer - dt);
+  shake = Math.max(0, shake - dt * 2.5);
+  updateRotation(dt);
+  updateFriction(dt);
+  updateIcebergs(dt);
+  updateLocking(dt);
+  updateDawn(dt);
+  hudClock += dt;
+  if (hudClock > 0.1) { hudClock = 0; syncHud(); }
+}
+
+function frame(now) {
+  if (!lastTime) lastTime = now;
+  let delta = (now - lastTime) / 1000;
+  lastTime = now;
+  if (delta > 0.1) delta = 0.1;
+  if (paused) accumulator = 0;
+  else accumulator += delta;
+  while (!paused && accumulator >= STEP) { update(STEP); accumulator -= STEP; }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+loadLevel(0);
+requestAnimationFrame(frame);
