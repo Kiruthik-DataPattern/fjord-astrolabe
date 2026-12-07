@@ -466,6 +466,17 @@ function drawRig(rig, rigIndex) {
   ctx.textAlign = 'left';
 }
 
+function drawCalfWarning() {
+  if (level.icebergs.length === 0 || calfClock > 2 || runState !== 'play') return;
+  ctx.fillStyle = COLORS.signal;
+  ctx.fillRect(W / 2 - 86, 364, 172, 22);
+  ctx.fillStyle = COLORS.ink;
+  ctx.font = '10px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('ICE CALF IMMINENT', W / 2, 379);
+  ctx.textAlign = 'left';
+}
+
 function drawStatusLines() {
   ctx.font = '11px Consolas, monospace';
   ctx.fillStyle = COLORS.muted;
@@ -520,6 +531,7 @@ function draw() {
   drawBackground();
   drawIcebergs();
   rigs.forEach(drawRig);
+  drawCalfWarning();
   drawStatusLines();
   drawDawnBar();
   ctx.restore();
