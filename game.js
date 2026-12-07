@@ -16,7 +16,7 @@ const COLORS = {
 };
 const TAU = Math.PI * 2;
 const TOLERANCE = 0.11;
-const ROTATE_SPEED = 1.5;
+const ROTATE_SPEED = 1.6;
 const LOCK_TIME = 0.9;
 const DAWN_LIMIT = 75;
 
