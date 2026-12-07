@@ -203,3 +203,97 @@ canvas.addEventListener('pointerdown', () => {
   setMessage('Rig ' + String.fromCharCode(65 + selectedRig) + ' selected.');
 });
 dom.restart.addEventListener('click', restartLevel);
+function updateRotation(dt) {
+  if (runState !== 'play') return;
+  rigs.forEach((rig, rigIndex) => {
+    rig.rings.forEach((ring, ringIndex) => {
+      if (rig.locked) return;
+      const selected = rigIndex === selectedRig && ringIndex === selectedRing;
+      if (!selected) return;
+      if (!frictionZero) {
+        const direction = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+        ring.angle = (ring.angle + direction * ROTATE_SPEED * dt + TAU) % TAU;
+        ring.vel = 0;
+      } else {
+        if (input.left) ring.vel -= 7.5 * dt;
+        if (input.right) ring.vel += 7.5 * dt;
+        ring.vel *= Math.max(0, 1 - 1.4 * dt);
+        ring.angle = (ring.angle + ring.vel * dt + TAU) % TAU;
+      }
+    });
+  });
+}
+
+function updateFriction(dt) {
+  if (!level.friction || runState !== 'play') return;
+  frictionClock += dt;
+  if (frictionClock >= 9) {
+    frictionClock = 0;
+    frictionZero = !frictionZero;
+    for (const rig of rigs) for (const ring of rig.rings) ring.vel = 0;
+    setMessage(frictionZero ? 'Zero friction. Rings drift; counter-steer gently.' : 'High friction restored.');
+  }
+}
+
+function updateIcebergs(dt) {
+  if (runState !== 'play') return;
+  for (const berg of level.icebergs) {
+    berg.x += berg.speed * dt;
+    if (berg.x < -90) berg.x = W + 90;
+    if (berg.x > W + 90) berg.x = -90;
+  }
+  if (level.icebergs.length === 0) return;
+  calfClock -= dt;
+  if (calfClock <= 0) {
+    calfClock = 7;
+    const rig = rigs[selectedRig];
+    const ring = rig.rings[selectedRing];
+    ring.angle = (ring.angle + (Math.random() < 0.5 ? -0.22 : 0.22) + TAU) % TAU;
+    shake = REDUCE_MOTION ? 0 : 1;
+    playTone('ice');
+    setMessage('Ice calved into the channel. The selected ring slipped.');
+  }
+}
+
+function updateLocking(dt) {
+  if (runState !== 'play') return;
+  for (const rig of rigs) {
+    if (rig.locked) continue;
+    const aligned = rig.rings.every((ring) => Math.abs(angDiff(ring.angle, ring.target)) <= TOLERANCE);
+    if (aligned) {
+      rig.lockTimer += dt;
+      if (rig.lockTimer >= LOCK_TIME) {
+        rig.locked = true;
+        score += 500;
+        playTone('lock');
+        setMessage('Rig ' + String.fromCharCode(65 + rigs.indexOf(rig)) + ' locked onto its bearings.');
+      }
+    } else {
+      rig.lockTimer = 0;
+    }
+  }
+  if (rigs.every((rig) => rig.locked)) completeLevel();
+}
+
+function updateDawn(dt) {
+  if (runState !== 'play') return;
+  dawnLeft -= dt;
+  if (dawnLeft <= 0) {
+    dawnLeft = 0;
+    runState = 'fail';
+    playTone('fail');
+    setMessage('Dawn broke before the bearings locked. Press R to retry.');
+  }
+}
+
+function completeLevel() {
+  score += 1600 + Math.round(dawnLeft * 12);
+  playTone('clear');
+  if (levelIndex === 0) {
+    loadLevel(1);
+    setMessage('Split channel. Two rigs, and the rings lose friction.');
+  } else {
+    runState = 'complete';
+    setMessage('Both rigs locked before dawn. Press R to run again.');
+  }
+}
